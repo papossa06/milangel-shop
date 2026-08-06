@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>milAngel shop — Sneakers Hombre y Mujer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="Style.css">
+</head>
+<body>
+<div class="noise"></div>
+
+<header>
+  <div class="brand">
+    <img src="Logo.jpg" alt="milAngel shop">
+  </div>
+  <nav class="links">
+    <a href="#catalogo">Catálogo</a>
+    <a href="#catalogo" data-filter="hombre" onclick="applyFilter('hombre')">Hombre</a>
+    <a href="#catalogo" data-filter="mujer" onclick="applyFilter('mujer')">Mujer</a>
+    <a href="#contacto">Contacto</a>
+  </nav>
+  <a class="wa-btn" href="https://wa.me/573005490316" target="_blank" rel="noopener">Escríbenos ↗</a>
+  <button class="burger" id="burger" aria-label="Abrir menú">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<div class="scrim" id="scrim"></div>
+<nav class="mobile-nav" id="mobileNav">
+  <a href="#catalogo" data-filter="todos">Catálogo</a>
+  <a href="#catalogo" data-filter="hombre">Hombre</a>
+  <a href="#catalogo" data-filter="mujer">Mujer</a>
+  <a href="#contacto">Contacto</a>
+  <a class="wa-btn" href="https://wa.me/573005490316" target="_blank" rel="noopener">Escríbenos ↗</a>
+</nav>
+
+<section class="hero">
+  <img class="hero-logo" src="Logo.jpg" alt="milAngel shop">
+  <h1>Pisa<br>diferente</h1>
+  <p>Sneakers originales y exclusivos para hombre y mujer. Nuevas llegadas cada semana, directo desde milAngel shop hasta tu closet.</p>
+  <div class="hero-ctas">
+    <a class="btn-primary" href="#catalogo">Ver catálogo</a>
+    <a class="btn-ghost" href="https://wa.me/573005490316" target="_blank" rel="noopener">Pedir por WhatsApp</a>
+  </div>
+  <div class="scroll-cue"><span></span>Scroll</div>
+</section>
+
+<section class="catalog" id="catalogo">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">Colección actual</p>
+      <h2>El catálogo</h2>
+    </div>
+    <div class="filters">
+      <button class="filter-btn active" data-filter="todos">Todos</button>
+      <button class="filter-btn" data-filter="hombre">Hombre</button>
+      <button class="filter-btn" data-filter="mujer">Mujer</button>
+    </div>
+  </div>
+
+  <div class="grid" id="grid">
+    <div class="card" data-category="mujer">
+      <div class="card-photo"><img src="1.jpg" alt="Jordan Retro Cemento Blanco" loading="lazy"></div>
+      <div class="card-label">
+        <p class="card-tag">Jordan · Mujer</p>
+        <h3>Retro Cemento Blanco</h3>
+        <div class="card-meta">
+          <span class="card-price">Consultar precio</span>
+          <a class="card-wa" href="https://wa.me/573005490316?text=Hola!%20Me%20interesa%20el%20Retro%20Cemento%20Blanco" target="_blank" rel="noopener">Consultar →</a>
+        </div>
+      </div>
+    </div>
+    <div class="card" data-category="hombre">
+      <div class="card-photo"><img src="2.jpg" alt="Jordan Retro Black & Naranja" loading="lazy"></div>
+      <div class="card-label">
+        <p class="card-tag">Jordan · Hombre</p>
+        <h3>Retro Black & Naranja</h3>
+        <div class="card-meta">
+          <span class="card-price">Consultar precio</span>
+          <a class="card-wa" href="https://wa.me/573005490316?text=Hola!%20Me%20interesa%20el%20Retro%20Black%20&%20Naranja" target="_blank" rel="noopener">Consultar →</a>
+        </div>
+      </div>
+    </div>
+    <div class="card" data-category="hombre">
+      <div class="card-photo"><img src="3.jpg" alt="Nike P-6000 Azul Menta" loading="lazy"></div>
+      <div class="card-label">
+        <p class="card-tag">Nike · Hombre</p>
+        <h3>P-6000 Azul Menta</h3>
+        <div class="card-meta">
+          <span class="card-price">Consultar precio</span>
+          <a class="card-wa" href="https://wa.me/573005490316?text=Hola!%20Me%20interesa%20el%20P-6000%20Azul%20Menta" target="_blank" rel="noopener">Consultar →</a>
+        </div>
+      </div>
+    </div>
+    <div class="card" data-category="mujer">
+      <div class="card-photo"><img src="4.jpg" alt="Nike Shox Ride Rosa" loading="lazy"></div>
+      <div class="card-label">
+        <p class="card-tag">Nike · Mujer</p>
+        <h3>Shox Ride Rosa</h3>
+        <div class="card-meta">
+          <span class="card-price">Consultar precio</span>
+          <a class="card-wa" href="https://wa.me/573005490316?text=Hola!%20Me%20interesa%20el%20Shox%20Ride%20Rosa" target="_blank" rel="noopener">Consultar →</a>
+        </div>
+      </div>
+    </div>
+    <div class="card" data-category="mujer">
+      <div class="card-photo"><img src="5.jpg" alt="Jordan Retro Denim Dorado" loading="lazy"></div>
+      <div class="card-label">
+        <p class="card-tag">Jordan · Mujer</p>
+        <h3>Retro Denim Dorado</h3>
+        <div class="card-meta">
+          <span class="card-price">Consultar precio</span>
+          <a class="card-wa" href="https://wa.me/573005490316?text=Hola!%20Me%20interesa%20el%20Retro%20Denim%20Dorado" target="_blank" rel="noopener">Consultar →</a>
+        </div>
+      </div>
+    </div>
+    <div class="card" data-category="hombre">
+      <div class="card-photo"><img src="6.jpg" alt="Jordan Retro Flight Gris" loading="lazy"></div>
+      <div class="card-label">
+        <p class="card-tag">Jordan · Hombre</p>
+        <h3>Retro Flight Gris</h3>
+        <div class="card-meta">
+          <span class="card-price">Consultar precio</span>
+          <a class="card-wa" href="https://wa.me/573005490316?text=Hola!%20Me%20interesa%20el%20Retro%20Flight%20Gris" target="_blank" rel="noopener">Consultar →</a>
+        </div>
+      </div>
+    </div>
+    <div class="card" data-category="hombre">
+      <div class="card-photo"><img src="7.jpg" alt="Jordan Low Nocta Beige" loading="lazy"></div>
+      <div class="card-label">
+        <p class="card-tag">Jordan · Hombre</p>
+        <h3>Low Nocta Beige</h3>
+        <div class="card-meta">
+          <span class="card-price">Consultar precio</span>
+          <a class="card-wa" href="https://wa.me/573005490316?text=Hola!%20Me%20interesa%20el%20Low%20Nocta%20Beige" target="_blank" rel="noopener">Consultar →</a>
+        </div>
+      </div>
+    </div>
+    <div class="card" data-category="hombre">
+      <div class="card-photo"><img src="8.jpg" alt="Jordan Retro Cemento + Gorra" loading="lazy"></div>
+      <div class="card-label">
+        <p class="card-tag">Jordan · Hombre</p>
+        <h3>Retro Cemento + Gorra</h3>
+        <div class="card-meta">
+          <span class="card-price">Consultar precio</span>
+          <a class="card-wa" href="https://wa.me/573005490316?text=Hola!%20Me%20interesa%20el%20Retro%20Cemento%20+%20Gorra" target="_blank" rel="noopener">Consultar →</a>
+        </div>
+      </div>
+    </div>
+    <div class="card" data-category="mujer">
+      <div class="card-photo"><img src="9.jpg" alt="Puma Cali Court Blanco" loading="lazy"></div>
+      <div class="card-label">
+        <p class="card-tag">Puma · Mujer</p>
+        <h3>Cali Court Blanco</h3>
+        <div class="card-meta">
+          <span class="card-price">Consultar precio</span>
+          <a class="card-wa" href="https://wa.me/573005490316?text=Hola!%20Me%20interesa%20el%20Cali%20Court%20Blanco" target="_blank" rel="noopener">Consultar →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer id="contacto">
+  <div class="f-brand">
+    <img src="Logo.jpg" alt="milAngel shop">
+    <div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:700;">milAngel shop</div>
+      <div class="f-copy">© 2026 · Hecho con cariño para quienes pisan diferente</div>
+    </div>
+  </div>
+  <a class="f-cta" href="https://wa.me/573005490316" target="_blank" rel="noopener">Haz tu pedido →</a>
+</footer>
+
+<script src="Script.js"></script>
+</body>
+</html>
