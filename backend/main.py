@@ -1,6 +1,8 @@
 from fastapi import FastAPI, Depends
 from sqlalchemy import create_engine, Column, Integer, String, Float, Boolean
 from sqlalchemy.orm import declarative_base, sessionmaker, Session
+from fastapi.middleware.cors import CORSMiddleware
+
 
 engine = create_engine(
     "sqlite:///./milangel.db",
@@ -23,6 +25,13 @@ class Producto(Base):
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="milAngel API")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # solo para desarrollo luego se limita al netlify
+    allow_methods=["GET"],
+    allow_headers=["*"],
+)
 
 def get_db():
     db = SessionLocal()
