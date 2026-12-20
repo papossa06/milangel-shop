@@ -98,8 +98,8 @@ python -m uvicorn main:app --reload
 - [x] Modelo de datos y `GET /productos`
 - [x] Front conectado a la API
 - [x] Login de administrador con JWT
-- [ ] Crear, editar, ocultar y borrar zapatos
-- [ ] Subida de fotos a un servicio externo
+- [x] Crear, editar, ocultar y borrar zapatos
+- [x] Subida de fotos a un servicio externo
 - [ ] Panel de administración (`admin.html`) usable desde el celular
 - [ ] Despliegue del backend y limitar CORS al dominio del sitio
 - [ ] Carrito con botón "Confirmar pedido por WhatsApp"
