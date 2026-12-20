@@ -7,6 +7,8 @@ from fastapi.security import OAuth2PasswordRequestForm
 from auth import verificar_credenciales, crear_token, admin_actual
 from typing import Optional, Literal
 from pydantic import BaseModel, Field
+from fastapi import UploadFile, File
+from fotos import subir_foto
 
 
 engine = create_engine(
@@ -115,3 +117,7 @@ def borrar_producto(
         raise HTTPException(status_code=404, detail="Producto no encontrado")
     db.delete(producto)
     db.commit()
+
+@app.post("/admin/subir-foto")
+def ruta_subir_foto(foto: UploadFile = File(...), admin: str = Depends(admin_actual)):
+    return {"foto_url": subir_foto(foto)}
