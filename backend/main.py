@@ -5,6 +5,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi import HTTPException
 from fastapi.security import OAuth2PasswordRequestForm
 from auth import verificar_credenciales, crear_token, admin_actual
+from typing import Optional, Literal
+from pydantic import BaseModel, Field
 
 
 engine = create_engine(
@@ -24,6 +26,14 @@ class Producto(Base):
     precio = Column(Float)
     foto_url = Column(String)
     activo = Column(Boolean, default=True)
+
+class ProductoIn(BaseModel):
+    nombre: str = Field(min_length=1, max_length=100)
+    marca: Optional[str] = None
+    categoria: Literal["hombre", "mujer"]
+    precio: Optional[float] = Field(default=None, ge=0)
+    foto_url: Optional[str] = None
+    activo: bool = True
 
 Base.metadata.create_all(bind=engine)
 
@@ -57,3 +67,51 @@ def login(form: OAuth2PasswordRequestForm = Depends()):
 @app.get("/admin/prueba")
 def prueba(admin: str = Depends(admin_actual)):
     return {"mensaje": f"Hola {admin}, tienes acceso"}
+
+@app.get("/admin/productos")
+def listar_todos(db: Session = Depends(get_db), admin: str = Depends(admin_actual)):
+    # Incluye los ocultos
+    return db.query(Producto).order_by(Producto.id).all()
+
+
+@app.post("/productos", status_code=201)
+def crear_producto(
+    datos: ProductoIn,
+    db: Session = Depends(get_db),
+    admin: str = Depends(admin_actual),
+):
+    producto = Producto(**datos.model_dump())
+    db.add(producto)
+    db.commit()
+    db.refresh(producto)  #trae el id que se asigna en la db
+    return producto
+
+
+@app.put("/productos/{producto_id}")
+def editar_producto(
+    producto_id: int,
+    datos: ProductoIn,
+    db: Session = Depends(get_db),
+    admin: str = Depends(admin_actual),
+):
+    producto = db.get(Producto, producto_id)
+    if producto is None:
+        raise HTTPException(status_code=404, detail="Producto no encontrado")
+    for campo, valor in datos.model_dump().items():
+        setattr(producto, campo, valor)
+    db.commit()
+    db.refresh(producto)
+    return producto
+
+
+@app.delete("/productos/{producto_id}", status_code=204)
+def borrar_producto(
+    producto_id: int,
+    db: Session = Depends(get_db),
+    admin: str = Depends(admin_actual),
+):
+    producto = db.get(Producto, producto_id)
+    if producto is None:
+        raise HTTPException(status_code=404, detail="Producto no encontrado")
+    db.delete(producto)
+    db.commit()
