@@ -100,7 +100,7 @@ python -m uvicorn main:app --reload
 - [x] Login de administrador con JWT
 - [x] Crear, editar, ocultar y borrar zapatos
 - [x] Subida de fotos a un servicio externo
-- [ ] Panel de administración (`admin.html`) usable desde el celular
+- [x] Panel de administración (`admin.html`) usable desde el celular
 - [ ] Despliegue del backend y limitar CORS al dominio del sitio
 - [ ] Carrito con botón "Confirmar pedido por WhatsApp"
 
