@@ -279,6 +279,10 @@ window.addEventListener("storage", e => {
 
 async function cargarProductos() {
   const grid = document.getElementById("grid");
+  // Render duerme la API si no hay visitas: si tarda, se le explica al cliente
+  const avisoLento = setTimeout(() => {
+    document.getElementById("gridAviso").textContent = "La tienda está despertando. Puede tardar hasta un minuto…";
+  }, 4000);
   try {
     const respuesta = await fetch(`${API_URL}/productos`);
     if (!respuesta.ok) throw new Error("Error " + respuesta.status);
@@ -291,10 +295,12 @@ async function cargarProductos() {
     carrito = carrito.filter(l => productosPorId.has(l.id));
     guardarCarrito();
   } catch (error) {
-    grid.innerHTML = "<p>No pudimos cargar los zapatos. Escríbenos por WhatsApp.</p>";
+    grid.innerHTML = `<p class="grid-aviso">No pudimos cargar los zapatos. Recarga la página o escríbenos por WhatsApp.</p>`;
     console.error(error);
     estadoProductos = "error"; // el carrito guardado no se toca
     pintarCarrito();
+  } finally {
+    clearTimeout(avisoLento);
   }
 }
 
