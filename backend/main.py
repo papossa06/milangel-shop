@@ -1,10 +1,11 @@
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, Request
 from sqlalchemy import create_engine, Column, Integer, String, Float, Boolean
 from sqlalchemy.orm import declarative_base, sessionmaker, Session
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import HTTPException
 from fastapi.security import OAuth2PasswordRequestForm
-from auth import verificar_credenciales, crear_token, admin_actual, login_bloqueado, registrar_fallo
+from auth import verificar_credenciales, crear_token, admin_actual
+from auth import ip_cliente, login_bloqueado, registrar_fallo, reiniciar_fallos
 from typing import Optional, Literal
 from pydantic import BaseModel, Field
 from fastapi import UploadFile, File
@@ -88,15 +89,18 @@ def salud():
 
 @app.get("/productos")
 def listar_productos(db: Session = Depends(get_db)):
-    return db.query(Producto).filter(Producto.activo == True).all() #endpoint publico
+    # Sin order_by, Postgres puede cambiar el orden al editar un producto
+    return db.query(Producto).filter(Producto.activo == True).order_by(Producto.id).all() #endpoint publico
 
 @app.post("/login")
-def login(form: OAuth2PasswordRequestForm = Depends()):
-    if login_bloqueado():
+def login(request: Request, form: OAuth2PasswordRequestForm = Depends()):
+    ip = ip_cliente(request)
+    if login_bloqueado(ip):
         raise HTTPException(status_code=429, detail="Demasiados intentos. Espera unos minutos e inténtalo de nuevo.")
     if not verificar_credenciales(form.username, form.password):
-        registrar_fallo()
+        registrar_fallo(ip)
         raise HTTPException(status_code=401, detail="Usuario o contraseña incorrectos")
+    reiniciar_fallos(ip)
     return {"access_token": crear_token(form.username), "token_type": "bearer"}
 
 

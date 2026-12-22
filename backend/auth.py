@@ -1,12 +1,13 @@
 import os
 import secrets
+import threading
 import time
 from collections import deque
 from datetime import datetime, timedelta, timezone
 
 import jwt
 from dotenv import load_dotenv
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from pwdlib import PasswordHash
 
@@ -23,21 +24,50 @@ if not (SECRET_KEY and ADMIN_USER and ADMIN_PASSWORD_HASH):
 if len(SECRET_KEY) < 32:
     raise RuntimeError("SECRET_KEY es muy corta: usa al menos 32 caracteres")
 
-# --- Límite de intentos fallidos de login (en memoria) ---
+# --- Límite de intentos fallidos de login por IP (en memoria) ---
 MAX_FALLOS = 5
 VENTANA_SEGUNDOS = 10 * 60
-_fallos = deque()
+_fallos = {}  # ip -> deque con la hora de cada fallo
+_candado = threading.Lock()  # FastAPI atiende varios logins a la vez en hilos distintos
+
+# Render siempre define RENDER=true en sus servicios
+EN_RENDER = os.getenv("RENDER") == "true"
 
 
-def login_bloqueado() -> bool:
-    ahora = time.monotonic()
-    while _fallos and ahora - _fallos[0] > VENTANA_SEGUNDOS:
-        _fallos.popleft()
-    return len(_fallos) >= MAX_FALLOS
+def ip_cliente(request: Request) -> str:
+    if EN_RENDER:
+        # Todo el tráfico de Render pasa por Cloudflare, que pone aquí la IP real y rechaza
+        # las peticiones que ya traen esta cabecera. X-Forwarded-For sí se puede falsificar.
+        # Si algún día faltara, todos comparten un mismo contador en vez de quedar sin límite.
+        return request.headers.get("cf-connecting-ip", "desconocida")
+    return request.client.host if request.client else "desconocida"
 
 
-def registrar_fallo() -> None:
-    _fallos.append(time.monotonic())
+def _borrar_vencidos() -> None:
+    # Quita los fallos viejos y las IP que ya no tienen ninguno, para no llenar la memoria
+    limite = time.monotonic() - VENTANA_SEGUNDOS
+    for ip, horas in list(_fallos.items()):
+        while horas and horas[0] < limite:
+            horas.popleft()
+        if not horas:
+            del _fallos[ip]
+
+
+def login_bloqueado(ip: str) -> bool:
+    with _candado:
+        _borrar_vencidos()
+        return len(_fallos.get(ip, ())) >= MAX_FALLOS
+
+
+def registrar_fallo(ip: str) -> None:
+    with _candado:
+        _fallos.setdefault(ip, deque()).append(time.monotonic())
+
+
+def reiniciar_fallos(ip: str) -> None:
+    with _candado:
+        _fallos.pop(ip, None)
+
 
 password_hash = PasswordHash.recommended()
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
