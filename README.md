@@ -46,6 +46,7 @@ Celular / PC ──► Netlify (HTML + CSS + JS)
 
 | Método | Ruta | Acceso | Qué hace |
 |---|---|---|---|
+| GET | `/salud` | Público | Responde "ok" sin usar la base de datos (para el monitoreo) |
 | GET | `/productos` | Público | Productos activos |
 | POST | `/login` | Público | Devuelve un token (8 h). Máx. 5 fallos cada 10 min, luego 429 |
 | GET | `/admin/prueba` | Admin | Comprueba que el token sirve |
@@ -106,6 +107,6 @@ Límites conocidos: el token vive en `localStorage`, no se puede revocar uno sol
 ## Pendiente
 
 - [x] Carrito con botón "Confirmar pedido por WhatsApp"
-- [ ] Decidir qué hacer con el arranque lento de Render (aceptarlo, un ping periódico o un plan de pago)
+- [ ] Crear un monitor que visite `/salud` cada 10 min para que Render no se duerma
 - [ ] Pasar el repositorio a privado
 - [ ] Prueba real del panel con la dueña desde su celular

@@ -80,6 +80,12 @@ def get_db():
     finally:
         db.close()
 
+# Para el monitoreo que mantiene despierta la API. No consulta la base de datos,
+# así Neon puede seguir dormida. HEAD es el método que usan muchos monitores.
+@app.api_route("/salud", methods=["GET", "HEAD"], include_in_schema=False)
+def salud():
+    return {"estado": "ok"}
+
 @app.get("/productos")
 def listar_productos(db: Session = Depends(get_db)):
     return db.query(Producto).filter(Producto.activo == True).all() #endpoint publico
