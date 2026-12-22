@@ -4,7 +4,7 @@ from sqlalchemy.orm import declarative_base, sessionmaker, Session
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import HTTPException
 from fastapi.security import OAuth2PasswordRequestForm
-from auth import verificar_credenciales, crear_token, admin_actual
+from auth import verificar_credenciales, crear_token, admin_actual, login_bloqueado, registrar_fallo
 from typing import Optional, Literal
 from pydantic import BaseModel, Field
 from fastapi import UploadFile, File
@@ -41,17 +41,30 @@ class Producto(Base):
 
 class ProductoIn(BaseModel):
     nombre: str = Field(min_length=1, max_length=100)
-    marca: Optional[str] = None
+    marca: Optional[str] = Field(default=None, max_length=100)
     categoria: Literal["hombre", "mujer"]
     precio: Optional[float] = Field(default=None, ge=0)
-    foto_url: Optional[str] = None
+    # Solo se aceptan fotos de Cloudinary o un nombre de archivo del propio sitio (1.jpg)
+    foto_url: Optional[str] = Field(
+        default=None,
+        max_length=500,
+        pattern=r"^(https://res\.cloudinary\.com/\S+|[A-Za-z0-9_\-]+\.(jpg|jpeg|png|webp))$",
+    )
     activo: bool = True
 
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="milAngel API")
+# DOCS_ENABLED=false en producción oculta /docs y /openapi.json
+DOCS_ACTIVAS = os.getenv("DOCS_ENABLED", "true").lower() == "true"
+app = FastAPI(
+    title="milAngel API",
+    docs_url="/docs" if DOCS_ACTIVAS else None,
+    redoc_url=None,
+    openapi_url="/openapi.json" if DOCS_ACTIVAS else None,
+)
 
-ORIGENES = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "*").split(",") if o.strip()]
+# Sin ALLOWED_ORIGINS no se permite ningún sitio externo (en local usa ALLOWED_ORIGINS=*)
+ORIGENES = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()]
 
 app.add_middleware(
     CORSMiddleware,
@@ -65,7 +78,7 @@ def get_db():
     try:
         yield db
     finally:
-        db.close
+        db.close()
 
 @app.get("/productos")
 def listar_productos(db: Session = Depends(get_db)):
@@ -73,7 +86,10 @@ def listar_productos(db: Session = Depends(get_db)):
 
 @app.post("/login")
 def login(form: OAuth2PasswordRequestForm = Depends()):
+    if login_bloqueado():
+        raise HTTPException(status_code=429, detail="Demasiados intentos. Espera unos minutos e inténtalo de nuevo.")
     if not verificar_credenciales(form.username, form.password):
+        registrar_fallo()
         raise HTTPException(status_code=401, detail="Usuario o contraseña incorrectos")
     return {"access_token": crear_token(form.username), "token_type": "bearer"}
 

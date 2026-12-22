@@ -1,109 +1,111 @@
-# milAngel shop
+# milAngel shop 👟
 
-Catálogo web de zapatos deportivos y urbanos para una tienda real. Los clientes ven los productos, filtran por categoría (hombre / mujer) y piden por WhatsApp con un mensaje ya armado.
+Catálogo web de una tienda de zapatos, con panel de administración para que la dueña suba, edite, oculte y elimine productos desde el celular, sin tocar código.
 
-El proyecto empezó como una página estática y está creciendo hacia un **backend propio con API REST y un panel de administración**, para que la dueña pueda subir, editar y ocultar zapatos sin tocar código.
+- **Sitio:** https://milange-shop.netlify.app
+- **API:** https://milangel-shop.onrender.com
+- **Panel de administración:** `/admin.html` (requiere usuario y contraseña)
 
-**Sitio publicado:** https://milange-shop.netlify.app
+## Arquitectura
 
-> Estado: en desarrollo. El sitio publicado todavía es la versión estática; el backend vive en la rama `api-front` y aún no está desplegado.
+```
+Celular / PC ──► Netlify (HTML + CSS + JS)
+                    │  fetch
+                    ▼
+               Render (FastAPI) ──► Neon (PostgreSQL)  → productos
+                    │
+                    └────────────► Cloudinary           → fotos nuevas
+```
 
-## Características
-
-- Catálogo con filtro Todos / Hombre / Mujer
-- Botón "Consultar" que abre WhatsApp con el nombre del zapato (mensaje codificado con `encodeURIComponent`)
-- Diseño responsive con menú móvil
-- Los productos se cargan desde la API con `fetch` (rama `api-front`)
-- Precio opcional: si no hay precio se muestra "Consultar precio"
-- API en FastAPI con login de administrador (JWT) y contraseña con hash (Argon2)
-
-## Tecnologías
-
-| Parte | Tecnología |
-|---|---|
-| Front | HTML, CSS y JavaScript sin frameworks |
-| Backend | Python, FastAPI, SQLAlchemy |
-| Base de datos | SQLite (después PostgreSQL) |
-| Seguridad | JWT (PyJWT), Argon2 (pwdlib), variables de entorno con python-dotenv |
-| Despliegue | Netlify (front); backend por definir (Render o Railway) |
+| Pieza | Servicio | Plan |
+|---|---|---|
+| Frontend estático | Netlify | Gratis |
+| API (FastAPI) | Render | Gratis (se duerme tras 15 min sin uso; la primera visita tarda ~1 min) |
+| Base de datos | Neon (Postgres) | Gratis (1 GB) |
+| Fotos | Cloudinary | Gratis |
 
 ## Estructura
 
 ```
-milangel-shop/
-├── index.html
-├── Style.css
-├── Script.js
-├── backend/
-│   ├── main.py            # API y modelo de datos
-│   ├── auth.py            # login, token JWT y protección de rutas
-│   ├── seed.py            # carga los zapatos iniciales
-│   ├── hash_password.py   # genera el hash de la contraseña del admin
-│   └── requirements.txt
-└── README.md
+.
+├── index.html        # catálogo público
+├── Script.js         # carga productos de la API, filtros hombre/mujer
+├── admin.html        # panel: login, crear, editar, ocultar, eliminar
+├── 1.jpg … 9.jpg     # fotos originales
+├── netlify.toml      # bloquea /backend y añade cabeceras de seguridad
+└── backend/
+    ├── main.py       # app FastAPI, modelos y rutas
+    ├── auth.py       # login, JWT, límite de intentos
+    ├── fotos.py      # subida de fotos a Cloudinary
+    ├── seed.py       # carga los 9 zapatos iniciales
+    ├── hash_password.py  # genera el hash de la contraseña
+    └── requirements.txt
 ```
-
-## Cómo correrlo en local
-
-Requisitos: Python 3.13 y Git.
-
-```powershell
-git clone https://github.com/TU_USUARIO/TU_REPO.git
-cd TU_REPO
-git checkout api-front
-cd backend
-python -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-**Crear el archivo `backend/.env`** (no se sube a Git):
-
-```powershell
-python hash_password.py
-python -c "import secrets; print(secrets.token_hex(32))"
-```
-
-```
-SECRET_KEY=la_llave_generada
-ADMIN_USER=nombre_del_admin
-ADMIN_PASSWORD_HASH='el_hash_generado'
-```
-
-**Cargar los datos y arrancar el servidor:**
-
-```powershell
-python seed.py
-python -m uvicorn main:app --reload
-```
-
-- API: http://127.0.0.1:8000/productos
-- Documentación interactiva: http://127.0.0.1:8000/docs
-- Front: abre `index.html` en el navegador (o con Live Server)
 
 ## API
 
-| Método | Ruta | Acceso | Descripción |
+| Método | Ruta | Acceso | Qué hace |
 |---|---|---|---|
-| GET | `/productos` | Público | Lista los zapatos activos |
-| POST | `/login` | Público | Devuelve un token JWT para el admin |
-| GET | `/admin/prueba` | Admin | Comprueba que el token funciona |
-| POST | `/productos` | Admin | Crear zapato (pendiente) |
-| PUT | `/productos/{id}` | Admin | Editar zapato (pendiente) |
-| DELETE | `/productos/{id}` | Admin | Borrar zapato (pendiente) |
+| GET | `/productos` | Público | Productos activos |
+| POST | `/login` | Público | Devuelve un token (8 h). Máx. 5 fallos cada 10 min, luego 429 |
+| GET | `/admin/prueba` | Admin | Comprueba que el token sirve |
+| GET | `/admin/productos` | Admin | Todos los productos, incluidos los ocultos |
+| POST | `/productos` | Admin | Crea un producto |
+| PUT | `/productos/{id}` | Admin | Edita un producto |
+| DELETE | `/productos/{id}` | Admin | Elimina un producto |
+| POST | `/admin/subir-foto` | Admin | Sube una foto (JPG/PNG/WEBP, máx. 5 MB) y devuelve su URL |
 
-## Hoja de ruta
+## Variables de entorno
 
-- [x] Sitio estático publicado en Netlify
-- [x] Modelo de datos y `GET /productos`
-- [x] Front conectado a la API
-- [x] Login de administrador con JWT
-- [x] Crear, editar, ocultar y borrar zapatos
-- [x] Subida de fotos a un servicio externo
-- [x] Panel de administración (`admin.html`) usable desde el celular
-- [ ] Despliegue del backend y limitar CORS al dominio del sitio
+Van en `backend/.env` (local) o en *Environment* de Render (producción). **Nunca se suben a Git.**
+
+| Variable | Descripción |
+|---|---|
+| `SECRET_KEY` | Clave para firmar tokens. Mínimo 32 caracteres, distinta en local y producción |
+| `ADMIN_USER` | Usuario del administrador |
+| `ADMIN_PASSWORD_HASH` | Hash Argon2 de la contraseña (se genera con `hash_password.py`) |
+| `DATABASE_URL` | Conexión a Postgres (Neon). Si falta, usa SQLite local |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Credenciales de Cloudinary |
+| `ALLOWED_ORIGINS` | Sitios autorizados por CORS, separados por coma. Si falta, no se autoriza ninguno (en local usa `*`) |
+| `DOCS_ENABLED` | `false` oculta `/docs` y `/openapi.json`. Por defecto `true` |
+
+## Correr en local
+
+```bash
+git clone https://github.com/papossa06/milangel-shop
+cd milangel-shop/backend
+python -m venv venv
+venv\Scripts\activate          # Windows  (Linux/Mac: source venv/bin/activate)
+pip install -r requirements.txt
+python hash_password.py        # genera ADMIN_PASSWORD_HASH
+# crea backend/.env con las variables de arriba (ALLOWED_ORIGINS=*)
+python seed.py                 # solo la primera vez
+uvicorn main:app --reload
+```
+
+Abre `index.html` con Live Server. En local el front usa `http://127.0.0.1:8000`; en producción, la URL de Render.
+
+## Despliegue
+
+- **Render:** Root Directory `backend` · Build `pip install -r requirements.txt` · Start `uvicorn main:app --host 0.0.0.0 --port $PORT`. Las variables de entorno se pegan sin comillas.
+- **Netlify:** despliega la raíz del repo; `main` es producción y cada rama genera un *branch deploy* (agrégalo a `ALLOWED_ORIGINS` si quieres probar desde ahí).
+
+## Seguridad
+
+- Contraseña con Argon2 y comparación en tiempo constante; sesión con JWT (HS256, 8 h).
+- Todas las rutas de escritura exigen token; sin token responden 401.
+- Límite de 5 intentos fallidos de login cada 10 minutos.
+- Validación de entradas: tamaños máximos, precio ≥ 0, categoría `hombre`/`mujer`, y `foto_url` solo de Cloudinary o archivo local.
+- Fotos: solo JPG/PNG/WEBP, máx. 5 MB, redimensionadas a 1200 px.
+- CORS cerrado por defecto; `/backend` bloqueado en Netlify; cabeceras `nosniff`, `X-Frame-Options` y `Referrer-Policy`.
+- Los secretos nunca están en el repo (historial revisado) y `.env` está en `.gitignore`.
+- Texto de los productos escapado en el front para evitar XSS.
+
+Límites conocidos: el token vive en `localStorage`, no se puede revocar uno solo (cambiar `SECRET_KEY` cierra todas las sesiones) y el límite de intentos se reinicia si Render reinicia el servicio.
+
+## Pendiente
+
 - [ ] Carrito con botón "Confirmar pedido por WhatsApp"
-
-## Autor
-
-Juan José Ossa Builes, estudiante de Ingeniería de Sistemas en la Universidad de Medellín.
+- [ ] Decidir qué hacer con el arranque lento de Render (aceptarlo, un ping periódico o un plan de pago)
+- [ ] Pasar el repositorio a privado
+- [ ] Prueba real del panel con la dueña desde su celular
