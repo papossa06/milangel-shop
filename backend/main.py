@@ -1,11 +1,30 @@
 from fastapi import FastAPI, Depends
 from sqlalchemy import create_engine, Column, Integer, String, Float, Boolean
 from sqlalchemy.orm import declarative_base, sessionmaker, Session
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi import HTTPException
+from fastapi.security import OAuth2PasswordRequestForm
+from auth import verificar_credenciales, crear_token, admin_actual
+from typing import Optional, Literal
+from pydantic import BaseModel, Field
+from fastapi import UploadFile, File
+from fotos import subir_foto
+import os
+from dotenv import load_dotenv
 
-engine = create_engine(
-    "sqlite:///./milangel.db",
-    connect_args={"check_same_thread": False},
-)
+
+load_dotenv()
+
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./milangel.db")
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql+psycopg://", 1)
+elif DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg://", 1)
+
+connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
+engine = create_engine(DATABASE_URL, connect_args=connect_args, pool_pre_ping=True)
+
+
 SessionLocal = sessionmaker(bind=engine)
 Base = declarative_base()
 
@@ -20,9 +39,26 @@ class Producto(Base):
     foto_url = Column(String)
     activo = Column(Boolean, default=True)
 
+class ProductoIn(BaseModel):
+    nombre: str = Field(min_length=1, max_length=100)
+    marca: Optional[str] = None
+    categoria: Literal["hombre", "mujer"]
+    precio: Optional[float] = Field(default=None, ge=0)
+    foto_url: Optional[str] = None
+    activo: bool = True
+
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="milAngel API")
+
+ORIGENES = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "*").split(",") if o.strip()]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=ORIGENES,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 def get_db():
     db = SessionLocal()
@@ -35,3 +71,65 @@ def get_db():
 def listar_productos(db: Session = Depends(get_db)):
     return db.query(Producto).filter(Producto.activo == True).all() #endpoint publico
 
+@app.post("/login")
+def login(form: OAuth2PasswordRequestForm = Depends()):
+    if not verificar_credenciales(form.username, form.password):
+        raise HTTPException(status_code=401, detail="Usuario o contraseña incorrectos")
+    return {"access_token": crear_token(form.username), "token_type": "bearer"}
+
+
+@app.get("/admin/prueba")
+def prueba(admin: str = Depends(admin_actual)):
+    return {"mensaje": f"Hola {admin}, tienes acceso"}
+
+@app.get("/admin/productos")
+def listar_todos(db: Session = Depends(get_db), admin: str = Depends(admin_actual)):
+    # Incluye los ocultos
+    return db.query(Producto).order_by(Producto.id).all()
+
+
+@app.post("/productos", status_code=201)
+def crear_producto(
+    datos: ProductoIn,
+    db: Session = Depends(get_db),
+    admin: str = Depends(admin_actual),
+):
+    producto = Producto(**datos.model_dump())
+    db.add(producto)
+    db.commit()
+    db.refresh(producto)  #trae el id que se asigna en la db
+    return producto
+
+
+@app.put("/productos/{producto_id}")
+def editar_producto(
+    producto_id: int,
+    datos: ProductoIn,
+    db: Session = Depends(get_db),
+    admin: str = Depends(admin_actual),
+):
+    producto = db.get(Producto, producto_id)
+    if producto is None:
+        raise HTTPException(status_code=404, detail="Producto no encontrado")
+    for campo, valor in datos.model_dump().items():
+        setattr(producto, campo, valor)
+    db.commit()
+    db.refresh(producto)
+    return producto
+
+
+@app.delete("/productos/{producto_id}", status_code=204)
+def borrar_producto(
+    producto_id: int,
+    db: Session = Depends(get_db),
+    admin: str = Depends(admin_actual),
+):
+    producto = db.get(Producto, producto_id)
+    if producto is None:
+        raise HTTPException(status_code=404, detail="Producto no encontrado")
+    db.delete(producto)
+    db.commit()
+
+@app.post("/admin/subir-foto")
+def ruta_subir_foto(foto: UploadFile = File(...), admin: str = Depends(admin_actual)):
+    return {"foto_url": subir_foto(foto)}

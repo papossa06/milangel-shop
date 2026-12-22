@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel milAngel</title>
+<style>
+  :root {
+    --bg: #0e0e10; --card: #1a1a1e; --line: #2c2c33; --text: #f2f2f2;
+    --muted: #9a9aa5; --accent: #ff6a00; --danger: #e5484d; --ok: #30a46c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 16px; }
+  header.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  header.top h1 { font-size: 1.1rem; margin: 0; }
+  header.top a { color: var(--muted); font-size: .9rem; margin-right: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+  h2 { font-size: 1.05rem; margin: 0 0 12px; }
+  label { display: block; font-size: .85rem; color: var(--muted); margin: 12px 0 4px; }
+  input, select { width: 100%; padding: 12px; font-size: 1rem; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+  input:focus, select:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  input[type="file"] { padding: 10px; }
+  button { font-size: 1rem; padding: 12px 16px; border-radius: 10px; border: 0; cursor: pointer; font-weight: 600; }
+  button:disabled { opacity: .6; cursor: wait; }
+  .btn-main { background: var(--accent); color: #111; width: 100%; margin-top: 16px; }
+  .btn-sec { background: var(--line); color: var(--text); }
+  .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+  .row { display: flex; gap: 12px; }
+  .row > div { flex: 1; }
+  .msg { margin-top: 12px; font-size: .9rem; min-height: 1.2em; }
+  .msg.error { color: var(--danger); }
+  .msg.ok { color: var(--ok); }
+  #preview { display: block; width: 120px; height: 120px; object-fit: cover; border-radius: 10px; margin-top: 10px; border: 1px solid var(--line); }
+  .item { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); align-items: center; }
+  .item:first-child { border-top: 0; }
+  .item img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; flex-shrink: 0; background: var(--bg); }
+  .item .info { flex: 1; min-width: 0; }
+  .item .nombre { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item .meta { color: var(--muted); font-size: .85rem; }
+  .tag { display: inline-block; font-size: .75rem; padding: 2px 8px; border-radius: 99px; background: var(--ok); color: #04170d; margin-left: 6px; }
+  .tag.oculto { background: var(--line); color: var(--muted); }
+  .acciones { display: flex; flex-direction: column; gap: 6px; }
+  .acciones button { padding: 8px 12px; font-size: .85rem; }
+  .vacio { color: var(--muted); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ===== Vista 1: login ===== -->
+<main id="vista-login" class="wrap hidden">
+  <div class="card" style="margin-top: 10vh;">
+    <h2>Panel de milAngel</h2>
+    <form id="form-login">
+      <label for="usuario">Usuario</label>
+      <input id="usuario" autocomplete="username" required>
+      <label for="clave">Contraseña</label>
+      <input id="clave" type="password" autocomplete="current-password" required>
+      <button class="btn-main" type="submit">Entrar</button>
+      <p id="msg-login" class="msg"></p>
+    </form>
+  </div>
+</main>
+
+<!-- ===== Vista 2: panel ===== -->
+<div id="vista-panel" class="hidden">
+  <header class="top">
+    <h1>Panel milAngel</h1>
+    <div>
+      <a href="index.html">Ver sitio</a>
+      <button id="btn-salir" class="btn-sec" type="button">Salir</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <h2 id="titulo-form">Agregar zapato</h2>
+      <form id="form-zapato">
+        <label for="nombre">Nombre</label>
+        <input id="nombre" maxlength="100" required placeholder="Ej: Retro Cemento Blanco">
+
+        <div class="row">
+          <div>
+            <label for="marca">Marca</label>
+            <input id="marca" placeholder="Ej: Jordan">
+          </div>
+          <div>
+            <label for="categoria">Categoría</label>
+            <select id="categoria">
+              <option value="hombre">Hombre</option>
+              <option value="mujer">Mujer</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="precio">Precio en pesos (déjalo vacío para "Consultar precio")</label>
+        <input id="precio" type="number" min="0" step="1000" inputmode="numeric" placeholder="Ej: 250000">
+
+        <label for="foto">Foto (JPG, PNG o WEBP, máximo 5 MB)</label>
+        <input id="foto" type="file" accept="image/jpeg,image/png,image/webp">
+        <img id="preview" class="hidden" alt="Vista previa">
+
+        <button id="btn-guardar" class="btn-main" type="submit">Agregar zapato</button>
+        <button id="btn-cancelar" class="btn-sec hidden" type="button" style="width:100%; margin-top:8px;">Cancelar edición</button>
+        <p id="msg-form" class="msg"></p>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Mis zapatos</h2>
+      <div id="lista"></div>
+      <p id="msg-lista" class="msg"></p>
+    </section>
+  </main>
+</div>
+
+<script>
+const API_URL = ["localhost", "127.0.0.1", ""].includes(location.hostname)
+  ? "http://127.0.0.1:8000"
+  : "https://milangel-shop.onrender.com";
+const CLAVE_TOKEN = "milangel_token";
+const $ = (id) => document.getElementById(id);
+
+let productos = [];
+let editandoId = null;
+
+/*utilidad*/
+function escapeHtml(texto) {
+  return String(texto ?? "")
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function leerToken() { try { return localStorage.getItem(CLAVE_TOKEN); } catch { return null; } }
+function guardarToken(t) {
+  try { t ? localStorage.setItem(CLAVE_TOKEN, t) : localStorage.removeItem(CLAVE_TOKEN); } catch {}
+}
+
+function aviso(id, texto, esError = false) {
+  const el = $(id);
+  el.textContent = texto;
+  el.className = "msg " + (texto ? (esError ? "error" : "ok") : "");
+}
+
+function formatearPrecio(precio) {
+  if (precio === null || precio === undefined) return "Consultar precio";
+  return precio.toLocaleString("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
+}
+
+//comunicacion de la api
+async function api(ruta, opciones = {}) {
+  const headers = { ...(opciones.headers || {}) };
+  const token = leerToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  const respuesta = await fetch(`${API_URL}${ruta}`, { ...opciones, headers });
+
+  if (respuesta.status === 401 && ruta !== "/login") {
+    cerrarSesion("Tu sesión venció, entra de nuevo.");
+    throw new Error("401");
+  }
+  if (!respuesta.ok) {
+    let detalle = "Error " + respuesta.status;
+    try {
+      const d = await respuesta.json();
+      detalle = typeof d.detail === "string" ? d.detail : "Revisa los datos del formulario";
+    } catch {}
+    throw new Error(detalle);
+  }
+  return respuesta.status === 204 ? null : respuesta.json();
+}
+
+/* ---------- vistas ---------- */
+function mostrarLogin() {
+  $("vista-panel").classList.add("hidden");
+  $("vista-login").classList.remove("hidden");
+}
+
+async function mostrarPanel() {
+  $("vista-login").classList.add("hidden");
+  $("vista-panel").classList.remove("hidden");
+  try { await cargarLista(); }
+  catch (err) { if (err.message !== "401") aviso("msg-lista", "No se pudo cargar la lista: " + err.message, true); }
+}
+
+function cerrarSesion(mensaje = "") {
+  guardarToken(null);
+  mostrarLogin();
+  aviso("msg-login", mensaje, true);
+}
+
+//login
+$("form-login").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const datos = new URLSearchParams({
+    username: $("usuario").value.trim(),
+    password: $("clave").value,
+  });
+  try {
+    const r = await api("/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: datos,
+    });
+    guardarToken(r.access_token);
+    $("clave").value = "";
+    aviso("msg-login", "");
+    mostrarPanel();
+  } catch (err) {
+    aviso("msg-login", err.message, true);
+  }
+});
+
+$("btn-salir").addEventListener("click", () => cerrarSesion());
+
+//listas
+function tarjeta(p) {
+  const oculto = !p.activo;
+  return `
+    <div class="item">
+      <img src="${escapeHtml(p.foto_url)}" alt="">
+      <div class="info">
+        <div class="nombre">${escapeHtml(p.nombre)}
+          <span class="tag ${oculto ? "oculto" : ""}">${oculto ? "Oculto" : "Visible"}</span>
+        </div>
+        <div class="meta">${escapeHtml(p.marca || "Sin marca")} · ${escapeHtml(p.categoria)} · ${formatearPrecio(p.precio)}</div>
+      </div>
+      <div class="acciones">
+        <button class="btn-sec" data-accion="editar" data-id="${p.id}">Editar</button>
+        <button class="btn-sec" data-accion="alternar" data-id="${p.id}">${oculto ? "Mostrar" : "Ocultar"}</button>
+        <button class="btn-danger" data-accion="borrar" data-id="${p.id}">Borrar</button>
+      </div>
+    </div>`;
+}
+
+async function cargarLista() {
+  productos = await api("/admin/productos");
+  $("lista").innerHTML = productos.length
+    ? productos.map(tarjeta).join("")
+    : '<p class="vacio">Aún no hay zapatos.</p>';
+}
+
+function cuerpoDe(p, cambios = {}) {
+  return JSON.stringify({
+    nombre: p.nombre, marca: p.marca, categoria: p.categoria,
+    precio: p.precio, foto_url: p.foto_url, activo: p.activo, ...cambios,
+  });
+}
+
+$("lista").addEventListener("click", async (e) => {
+  const boton = e.target.closest("button[data-accion]");
+  if (!boton) return;
+  const p = productos.find((x) => x.id === Number(boton.dataset.id));
+  if (!p) return;
+  aviso("msg-lista", "");
+
+  try {
+    if (boton.dataset.accion === "editar") {
+      empezarEdicion(p);
+    } else if (boton.dataset.accion === "alternar") {
+      await api(`/productos/${p.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: cuerpoDe(p, { activo: !p.activo }),
+      });
+      await cargarLista();
+    } else if (boton.dataset.accion === "borrar") {
+      if (!confirm(`¿Borrar "${p.nombre}" para siempre? Si solo quieres que no se vea, usa Ocultar.`)) return;
+      await api(`/productos/${p.id}`, { method: "DELETE" });
+      if (editandoId === p.id) limpiarFormulario();
+      await cargarLista();
+    }
+  } catch (err) {
+    if (err.message !== "401") aviso("msg-lista", err.message, true);
+  }
+});
+
+//formularios
+function mostrarPreview(src) {
+  const img = $("preview");
+  if (src) { img.src = src; img.classList.remove("hidden"); }
+  else { img.removeAttribute("src"); img.classList.add("hidden"); }
+}
+
+function limpiarFormulario() {
+  editandoId = null;
+  $("form-zapato").reset();
+  mostrarPreview(null);
+  $("titulo-form").textContent = "Agregar zapato";
+  $("btn-guardar").textContent = "Agregar zapato";
+  $("btn-cancelar").classList.add("hidden");
+}
+
+function empezarEdicion(p) {
+  editandoId = p.id;
+  $("nombre").value = p.nombre;
+  $("marca").value = p.marca || "";
+  $("categoria").value = p.categoria;
+  $("precio").value = p.precio ?? "";
+  $("foto").value = "";
+  mostrarPreview(p.foto_url);
+  $("titulo-form").textContent = "Editar zapato";
+  $("btn-guardar").textContent = "Guardar cambios";
+  $("btn-cancelar").classList.remove("hidden");
+  aviso("msg-form", "");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+$("foto").addEventListener("change", () => {
+  const archivo = $("foto").files[0];
+  if (archivo) mostrarPreview(URL.createObjectURL(archivo));
+});
+
+$("btn-cancelar").addEventListener("click", () => { limpiarFormulario(); aviso("msg-form", ""); });
+
+$("form-zapato").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const boton = $("btn-guardar");
+  const actual = productos.find((p) => p.id === editandoId);
+  const archivo = $("foto").files[0];
+
+  if (!actual && !archivo) { aviso("msg-form", "Agrega una foto del zapato.", true); return; }
+
+  boton.disabled = true;
+  boton.textContent = "Guardando...";
+  aviso("msg-form", "");
+
+  try {
+    let foto_url = actual ? actual.foto_url : null;
+    if (archivo) {
+      const formData = new FormData();
+      formData.append("foto", archivo);
+      const subida = await api("/admin/subir-foto", { method: "POST", body: formData });
+      foto_url = subida.foto_url;
+    }
+
+    const precioTexto = $("precio").value.trim();
+    const datos = {
+      nombre: $("nombre").value.trim(),
+      marca: $("marca").value.trim() || null,
+      categoria: $("categoria").value,
+      precio: precioTexto === "" ? null : Number(precioTexto),
+      foto_url,
+      activo: actual ? actual.activo : true,
+    };
+
+    await api(editandoId ? `/productos/${editandoId}` : "/productos", {
+      method: editandoId ? "PUT" : "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(datos),
+    });
+
+    limpiarFormulario();
+    await cargarLista();
+    aviso("msg-form", "Guardado ✔");
+  } catch (err) {
+    if (err.message !== "401") aviso("msg-form", err.message, true);
+  } finally {
+    boton.disabled = false;
+    boton.textContent = editandoId ? "Guardar cambios" : "Agregar zapato";
+  }
+});
+
+
+leerToken() ? mostrarPanel() : mostrarLogin();
+</script>
+</body>
+</html>
