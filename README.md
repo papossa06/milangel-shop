@@ -103,9 +103,3 @@ Abre `index.html` con Live Server. En local el front usa `http://127.0.0.1:8000`
 - Texto de los productos escapado en el front para evitar XSS.
 
 Límites conocidos: el token vive en `localStorage`, no se puede revocar uno solo (cambiar `SECRET_KEY` cierra todas las sesiones) y el límite de intentos se reinicia si Render reinicia el servicio.
-
-## Pendiente
-
-- [x] Carrito con botón "Confirmar pedido por WhatsApp"
-- [x] Monitor (UptimeRobot) que visita `/salud` para que Render no se duerma
-- [ ] Prueba real del panel con la dueña desde su celular
