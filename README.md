@@ -46,7 +46,10 @@ Celular / PC ──► Netlify (HTML + CSS + JS)
     ├── fotos.py      # subida de fotos a Cloudinary
     ├── seed.py       # carga los 9 zapatos iniciales
     ├── hash_password.py  # genera el hash de la contraseña
-    └── requirements.txt
+    ├── .env.example  # plantilla de variables, sin valores reales
+    ├── tests/        # pruebas con pytest
+    ├── requirements.txt
+    └── requirements-dev.txt  # lo anterior + herramientas de pruebas
 ```
 
 ## API
@@ -55,7 +58,7 @@ Celular / PC ──► Netlify (HTML + CSS + JS)
 |---|---|---|---|
 | GET | `/salud` | Público | Responde "ok" sin usar la base de datos (para el monitoreo) |
 | GET | `/productos` | Público | Productos activos |
-| POST | `/login` | Público | Devuelve un token (8 h). Máx. 5 fallos cada 10 min, luego 429 |
+| POST | `/login` | Público | Devuelve un token (8 h). Máx. 5 fallos por IP cada 10 min, luego 429 |
 | GET | `/admin/prueba` | Admin | Comprueba que el token sirve |
 | GET | `/admin/productos` | Admin | Todos los productos, incluidos los ocultos |
 | POST | `/productos` | Admin | Crea un producto |
@@ -65,7 +68,7 @@ Celular / PC ──► Netlify (HTML + CSS + JS)
 
 ## Variables de entorno
 
-Van en `backend/.env` (local) o en *Environment* de Render (producción). **Nunca se suben a Git.**
+Van en `backend/.env` (local) o en *Environment* de Render (producción). **Nunca se suben a Git.** `backend/.env.example` es la plantilla: cópiala como `.env` y pon tus valores.
 
 | Variable | Descripción |
 |---|---|
@@ -85,13 +88,24 @@ cd milangel-shop/backend
 python -m venv venv
 venv\Scripts\activate          # Windows  (Linux/Mac: source venv/bin/activate)
 pip install -r requirements.txt
-python hash_password.py        # genera ADMIN_PASSWORD_HASH
-# crea backend/.env con las variables de arriba (ALLOWED_ORIGINS=*)
+python hash_password.py        # genera ADMIN_PASSWORD_HASH (pégalo en .env)
+copy .env.example .env         # Linux/Mac: cp .env.example .env  (luego pon tus valores)
 python seed.py                 # solo la primera vez
 uvicorn main:app --reload
 ```
 
 Abre `index.html` con Live Server. En local el front usa `http://127.0.0.1:8000`; en producción, la URL de Render.
+
+## Pruebas
+
+Desde `backend/`, con el entorno virtual activado:
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+Usan una base SQLite temporal y credenciales falsas: no leen `.env` ni tocan Neon o Cloudinary.
 
 ## Despliegue
 
@@ -102,11 +116,11 @@ Abre `index.html` con Live Server. En local el front usa `http://127.0.0.1:8000`
 
 - Contraseña con Argon2 y comparación en tiempo constante; sesión con JWT (HS256, 8 h).
 - Todas las rutas de escritura exigen token; sin token responden 401.
-- Límite de 5 intentos fallidos de login cada 10 minutos.
+- Límite de 5 intentos fallidos de login por IP cada 10 minutos; un login correcto reinicia el contador. En Render la IP sale de `CF-Connecting-IP` (la pone Cloudflare), no de `X-Forwarded-For`, que el cliente puede falsificar.
 - Validación de entradas: tamaños máximos, precio ≥ 0, categoría `hombre`/`mujer`, y `foto_url` solo de Cloudinary o archivo local.
 - Fotos: solo JPG/PNG/WEBP, máx. 5 MB, redimensionadas a 1200 px.
 - CORS cerrado por defecto; `/backend` bloqueado en Netlify; cabeceras `nosniff`, `X-Frame-Options` y `Referrer-Policy`.
 - Los secretos nunca están en el repo (historial revisado) y `.env` está en `.gitignore`.
 - Texto de los productos escapado en el front para evitar XSS.
 
-Límites conocidos: el token vive en `localStorage`, no se puede revocar uno solo (cambiar `SECRET_KEY` cierra todas las sesiones) y el límite de intentos se reinicia si Render reinicia el servicio.
+Límites conocidos: el token vive en `localStorage`, no se puede revocar uno solo (cambiar `SECRET_KEY` cierra todas las sesiones) y el límite de intentos se guarda en memoria, así que se reinicia si Render reinicia el servicio. Al ser por IP, quienes comparten una misma red comparten el contador, y no frena un ataque repartido entre muchas IP (por eso la contraseña debe ser larga y única).
