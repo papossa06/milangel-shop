@@ -3,3 +3,4 @@ backend/*.db
 __pycache__/
 .vscode/
 .env
+*.bak

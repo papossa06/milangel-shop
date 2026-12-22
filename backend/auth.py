@@ -1,5 +1,7 @@
 import os
 import secrets
+import time
+from collections import deque
 from datetime import datetime, timedelta, timezone
 
 import jwt
@@ -18,6 +20,24 @@ TOKEN_MINUTOS = 60 * 8
 
 if not (SECRET_KEY and ADMIN_USER and ADMIN_PASSWORD_HASH):
     raise RuntimeError("Faltan variables en el archivo .env")
+if len(SECRET_KEY) < 32:
+    raise RuntimeError("SECRET_KEY es muy corta: usa al menos 32 caracteres")
+
+# --- Límite de intentos fallidos de login (en memoria) ---
+MAX_FALLOS = 5
+VENTANA_SEGUNDOS = 10 * 60
+_fallos = deque()
+
+
+def login_bloqueado() -> bool:
+    ahora = time.monotonic()
+    while _fallos and ahora - _fallos[0] > VENTANA_SEGUNDOS:
+        _fallos.popleft()
+    return len(_fallos) >= MAX_FALLOS
+
+
+def registrar_fallo() -> None:
+    _fallos.append(time.monotonic())
 
 password_hash = PasswordHash.recommended()
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
