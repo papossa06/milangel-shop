@@ -51,9 +51,11 @@ Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="milAngel API")
 
+ORIGENES = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "*").split(",") if o.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # solo para desarrollo luego se limita al netlify
+    allow_origins=ORIGENES,
     allow_methods=["*"],
     allow_headers=["*"],
 )
