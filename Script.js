@@ -1,6 +1,8 @@
 // Filtro de categorías (Todos / Hombre / Mujer)
 const buttons = document.querySelectorAll('.filter-btn');
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = ["localhost", "127.0.0.1", ""].includes(location.hostname)
+  ? "http://127.0.0.1:8000"
+  : "https://milangel-shop.onrender.com";
 let filtroActual = 'todos';
 
 function applyFilter(f){
