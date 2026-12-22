@@ -1,6 +1,6 @@
 # milAngel shop 👟
 
-Catálogo web de una tienda de zapatos, con panel de administración para que la dueña suba, edite, oculte y elimine productos desde el celular, sin tocar código.
+Catálogo web de una tienda de zapatos, con carrito que envía el pedido por WhatsApp y panel de administración para que la dueña suba, edite, oculte y elimine productos desde el celular, sin tocar código.
 
 - **Sitio:** https://milange-shop.netlify.app
 - **API:** https://milangel-shop.onrender.com
@@ -29,7 +29,7 @@ Celular / PC ──► Netlify (HTML + CSS + JS)
 ```
 .
 ├── index.html        # catálogo público
-├── Script.js         # carga productos de la API, filtros hombre/mujer
+├── Script.js         # carga productos de la API, filtros hombre/mujer y carrito
 ├── admin.html        # panel: login, crear, editar, ocultar, eliminar
 ├── 1.jpg … 9.jpg     # fotos originales
 ├── netlify.toml      # bloquea /backend y añade cabeceras de seguridad
@@ -105,7 +105,7 @@ Límites conocidos: el token vive en `localStorage`, no se puede revocar uno sol
 
 ## Pendiente
 
-- [ ] Carrito con botón "Confirmar pedido por WhatsApp"
+- [x] Carrito con botón "Confirmar pedido por WhatsApp"
 - [ ] Decidir qué hacer con el arranque lento de Render (aceptarlo, un ping periódico o un plan de pago)
 - [ ] Pasar el repositorio a privado
 - [ ] Prueba real del panel con la dueña desde su celular
