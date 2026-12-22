@@ -6,6 +6,12 @@ Catálogo web de una tienda de zapatos, con carrito que envía el pedido por Wha
 - **API:** https://milangel-shop.onrender.com
 - **Panel de administración:** `/admin.html` (requiere usuario y contraseña)
 
+## Capturas
+
+| Catálogo | Carrito en el celular |
+|---|---|
+| <img src="docs/catalogo.jpg" alt="Catálogo de zapatos con filtros y botón Agregar" width="560"> | <img src="docs/carrito.jpg" alt="Carrito con tres zapatos y botón para confirmar el pedido por WhatsApp" width="220"> |
+
 ## Arquitectura
 
 ```
@@ -32,6 +38,7 @@ Celular / PC ──► Netlify (HTML + CSS + JS)
 ├── Script.js         # carga productos de la API, filtros hombre/mujer y carrito
 ├── admin.html        # panel: login, crear, editar, ocultar, eliminar
 ├── 1.jpg … 9.jpg     # fotos originales
+├── docs/             # capturas del README
 ├── netlify.toml      # bloquea /backend y añade cabeceras de seguridad
 └── backend/
     ├── main.py       # app FastAPI, modelos y rutas
