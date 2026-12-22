@@ -107,6 +107,5 @@ Límites conocidos: el token vive en `localStorage`, no se puede revocar uno sol
 ## Pendiente
 
 - [x] Carrito con botón "Confirmar pedido por WhatsApp"
-- [ ] Crear un monitor que visite `/salud` cada 10 min para que Render no se duerma
-- [ ] Pasar el repositorio a privado
+- [x] Monitor (UptimeRobot) que visita `/salud` para que Render no se duerma
 - [ ] Prueba real del panel con la dueña desde su celular
